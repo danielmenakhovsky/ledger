@@ -95,6 +95,53 @@
   .warn { color: var(--warn); }
   .grand { font-weight: 600; }
   .grand > span:first-child { color: var(--ink) !important; }
+  /* Графики (05.12.2026) */
+  .navr { display: flex; align-items: center; gap: 2px; }
+  .ico { width: 36px; height: 40px; display: inline-flex; align-items: center; justify-content: center; color: var(--ink2); }
+  .ico:active { opacity: .6; }
+  .ico.on { color: var(--ink); }
+  .ico svg { width: 20px; height: 20px; display: block; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; margin: 8px -20px 0; padding: 0 20px 2px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex-shrink: 0; height: 34px; padding: 0 13px; border-radius: 17px; border: 1px solid var(--line); color: var(--ink2); font-size: 14px; font-weight: 500; text-align: center; }
+  .chip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .chdates { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--mute); }
+  .chdates input { font: inherit; font-size: 14px; color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; min-width: 0; flex: 1; color-scheme: inherit; }
+  .chset { margin-top: 12px; padding: 4px 0 6px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; color: var(--ink2); font-size: 14px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; flex-shrink: 0; }
+  .seg button { padding: 6px 10px; font-size: 13.5px; font-weight: 500; color: var(--ink2); text-align: center; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.on { background: var(--ink); color: var(--bg); }
+  .seg.dis { opacity: .4; pointer-events: none; }
+  section.chtop { border-top: 0; padding: 18px 0 8px; }
+  .chtop .s { font-size: 13px; }
+  .duo { display: flex; gap: 18px; margin-top: 12px; }
+  .duo > div { flex: 1; min-width: 0; }
+  .lbl { color: var(--ink2); font-size: 13px; display: flex; align-items: center; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 2px; background: var(--ink); flex-shrink: 0; }
+  .dot.i { background: var(--pos); }
+  .dot.p { opacity: .4; }
+  .duo .big { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; margin-top: 2px; white-space: nowrap; }
+  .duo .big.sm { font-size: 24px; margin-top: 4px; }
+  .chart { display: block; width: 100%; margin: 14px 0 0; overflow: visible; touch-action: pan-y; }
+  .chart text { font-size: 11px; fill: var(--mute); font-variant-numeric: tabular-nums; }
+  .chart .g { stroke: var(--line); stroke-width: 1; }
+  .chart .ce { fill: var(--ink); } .chart .ci { fill: var(--pos); }
+  .chart .le { stroke: var(--ink); } .chart .li { stroke: var(--pos); }
+  .chart .le, .chart .li { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .chart .pt { opacity: .4; }
+  .chart .band { fill: var(--line); }
+  .chart .avg { stroke: var(--ink2); stroke-width: 1; stroke-dasharray: 3 3; }
+  .chart .avgt { fill: var(--ink); font-weight: 600; }
+  .chart .xs { fill: var(--ink); font-weight: 600; }
+  .chart .vl { font-size: 10.5px; fill: var(--ink2); }
+  .chart .hit { fill: transparent; cursor: pointer; }
+  .chart .ring { stroke: var(--bg); stroke-width: 2; }
+  .chnote { color: var(--mute); font-size: 12.5px; margin-top: 8px; display: flex; flex-direction: column; gap: 3px; }
+  .dash { width: 12px; border-top: 1px dashed var(--ink2); flex-shrink: 0; }
+  .chnote span { display: flex; align-items: center; gap: 6px; }
+  h2 .link { float: right; }
   footer { color: var(--mute); font-size: 12px; padding-top: 18px; border-top: 1px solid var(--line); margin-top: 16px; }
 </style>
 </head>
@@ -247,12 +294,14 @@
 
   // категория — вложенный экран: в телеге системная кнопка «назад», в браузере своя
   function openCat(c) { S.scroll = window.scrollY; S.cat = c; S.sub = null; S.all = false; haptic('tap'); render(); window.scrollTo(0, 0); }
-  function closeCat() { S.cat = null; S.inc = false; S.money = false; S.sub = null; S.all = false; haptic('tap'); render(); window.scrollTo(0, S.scroll); }
+  function closeCat() { S.cat = null; S.inc = false; S.money = false; S.charts = false; S.chSel = null; S.chSet = false; S.sub = null; S.all = false; haptic('tap'); render(); window.scrollTo(0, S.scroll); }
   // Даня 13.11: тап по «доход» на главной — отдельный экран доходов с крупной цифрой
   function openInc() { S.scroll = window.scrollY; S.inc = true; S.cat = null; haptic('tap'); render(); window.scrollTo(0, 0); }
   // Даня 21.11: «Мои деньги» — тап по строке на главной, отдельный экран со всеми счетами
   function openMoney() { S.scroll = window.scrollY; S.money = true; S.inc = false; S.cat = null; haptic('tap'); render(); window.scrollTo(0, 0); }
-  if (inTg) tg.BackButton.onClick(() => { if (S.cat || S.inc || S.money) closeCat(); });
+  // Даня 05.12: раздел графиков — иконка в шапке главного экрана
+  function openCharts() { S.scroll = window.scrollY; S.charts = true; S.inc = false; S.money = false; S.cat = null; haptic('tap'); render(); window.scrollTo(0, 0); }
+  if (inTg) tg.BackButton.onClick(() => { if (S.cat || S.inc || S.money || S.charts) closeCat(); });
 
   function render() {
     const D = DATA;
@@ -274,8 +323,16 @@
     const shown = tx.filter(e => (!S.cat || e.cat === S.cat) && (!S.sub || (S.sub === 'dl') === !!e.dl))
       .sort((a, b) => b.d.localeCompare(a.d) || Number(b.id) - Number(a.id));
 
-    if (inTg) (S.cat || S.inc || S.money) ? tg.BackButton.show() : tg.BackButton.hide();
+    if (inTg) (S.cat || S.inc || S.money || S.charts) ? tg.BackButton.show() : tg.BackButton.hide();
     const cur = `<span class="cur"><button data-cur="USD" class="${S.cur === 'USD' ? 'on' : ''}">$</button><button data-cur="RUB" class="${S.cur === 'RUB' ? 'on' : ''}">₽</button></span>`;
+
+    if (S.charts) {
+      const keep = ($app.querySelector('.chips') || {}).scrollLeft || 0;
+      $app.innerHTML = chartsScreen(D, cur);
+      const ch = $app.querySelector('.chips'); if (ch) ch.scrollLeft = keep;
+      bindCharts();
+      return bind(months, mi);
+    }
 
     if (S.money && D.money) {
       $app.innerHTML = moneyScreen(D.money, cur);
@@ -369,7 +426,7 @@
       ${D.money ? moneyBlock(D.money) : ''}
       <nav>
         <span class="month"><button id="prev" ${mi <= 0 ? 'disabled' : ''} aria-label="раньше">‹</button><span>${monthName}</span><button id="next" ${mi >= months.length - 1 ? 'disabled' : ''} aria-label="позже">›</button></span>
-        ${cur}
+        <span class="navr"><button class="ico" id="charts" aria-label="Графики">${ICO_CHART}</button>${cur}</span>
       </nav>
       <section class="top">
         <div class="total num">${fmt(total, S.cur)}</div>
@@ -490,6 +547,279 @@
       <footer>${M.usd_rub ? `курс ЦБ ${M.usd_rub.toFixed(2).replace('.', ',')} ₽ · ` : ''}Bybit и Wise сами, остальное вручную${M.holds_usd ? '' : ' · холдов нет'}</footer>`;
   }
 
+  // ── Графики ────────────────────────────────────────────────────────────────
+  // Даня 05.12.2026: раздел по иконке в шапке — траты и доходы за выбранный диапазон.
+  // Как работает: work/ledger_charts_0512/deliver/SPEC.md. Период, который ещё идёт, рисуется
+  // светлее и в среднее не входит (правило: неполный месяц с полными не сравнивать).
+  const ICO_CHART = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 16v-5M10 16V4M16 16V8"/></svg>';
+  const ICO_SET = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h7M14 6h3M3 14h3M10 14h7"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="14" r="2"/></svg>';
+  const MON_N = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+  const CH_DEF = { range: '3m', from: null, to: null, show: 'both', view: 'bars', step: 'auto', avg: 'on', labels: 'on' };
+  const CH_OPT = { range: ['30d', '3m', '6m', '1y', 'all', 'custom'], show: ['exp', 'inc', 'both'], view: ['bars', 'cum'], step: ['auto', 'day', 'week', 'month'], avg: ['on', 'off'], labels: ['on', 'off'] };
+  const CH = (() => {
+    const c = { ...CH_DEF };
+    try { const o = JSON.parse(localStorage.getItem('exp_ch') || '{}');
+      Object.keys(CH_OPT).forEach(k => { if (CH_OPT[k].includes(o[k])) c[k] = o[k]; });
+      ['from', 'to'].forEach(k => { if (/^\d{4}-\d\d-\d\d$/.test(o[k] || '')) c[k] = o[k]; });
+    } catch (e) {}
+    return c;
+  })();
+  const chSave = () => { try { localStorage.setItem('exp_ch', JSON.stringify(CH)); } catch (e) {} };
+  S.chSel = null; S.chSet = false; S.chCats = [];
+  const U = s => new Date(s + 'T00:00:00Z');
+  const ds = d => d.toISOString().slice(0, 10);
+  const addD = (s, n) => { const d = U(s); d.setUTCDate(d.getUTCDate() + n); return ds(d); };
+  const dayDiff = (a, b) => Math.round((U(b) - U(a)) / 864e5);
+  const dLab = (s, y) => { const d = U(s); return d.getUTCDate() + ' ' + MON_S[d.getUTCMonth()] + (y ? ' ' + d.getUTCFullYear() : ''); };
+  const spanLab = (a, b) => {
+    if (a === b) return dLab(a, true);
+    const x = U(a), z = U(b);
+    if (x.getUTCFullYear() !== z.getUTCFullYear()) return dLab(a, true) + ' – ' + dLab(b, true);
+    if (x.getUTCMonth() === z.getUTCMonth()) return x.getUTCDate() + '–' + dLab(b, true);
+    return dLab(a) + ' – ' + dLab(b, true);
+  };
+  const kTrim = x => String(x >= 100 ? Math.round(x) : Math.round(x * 10) / 10).replace('.', ',');
+  const fmtK = v => { const a = Math.abs(v); const s = a >= 1e6 ? kTrim(a / 1e6) + 'M' : a >= 1000 ? kTrim(a / 1000) + 'k' : String(Math.round(a)); return S.cur === 'USD' ? '$' + s : s + ' ₽'; };
+  const mean = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : 0;
+  const cv = e => (S.cur === 'USD' ? e.usd : e.rub) || 0;
+  const catOn = c => !S.chCats.length || S.chCats.includes(c);
+
+  function chModel(D) {
+    const now = new Date(), p2 = n => String(n).padStart(2, '0');
+    const today = `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())}`;
+    const incs = D.incomes || [];
+    const dates = D.expenses.map(e => e.d).concat(incs.map(r => r.d)).sort();
+    const first = dates[0] && dates[0] < today ? dates[0] : today;
+    const firstInc = incs.length ? incs.map(r => r.d).sort()[0] : null;
+    const mStart = back => ds(new Date(Date.UTC(now.getFullYear(), now.getMonth() - back, 1)));
+    let from, to = today;
+    if (CH.range === '30d') from = addD(today, -29);
+    else if (CH.range === '3m') from = mStart(2);
+    else if (CH.range === '6m') from = mStart(5);
+    else if (CH.range === '1y') from = mStart(11);
+    else if (CH.range === 'all') from = first;
+    else { from = CH.from || mStart(2); to = CH.to || today; if (from > to) [from, to] = [to, from]; }
+    if (to > today) to = today;
+    if (from < first) from = first;
+    if (from > to) from = to;
+    const days = dayDiff(from, to) + 1;
+    let step = CH.step === 'auto' ? (days <= 45 ? 'day' : days <= 125 ? 'week' : 'month') : CH.step;
+    if (step === 'day' && days > 92) step = 'week';      // тоньше 3 px столбцы не читаются
+    if (step === 'week' && days > 750) step = 'month';
+    const B = [];
+    let c = step === 'day' ? from : step === 'week' ? addD(from, -((U(from).getUTCDay() + 6) % 7)) : from.slice(0, 8) + '01';
+    while (c <= to) {
+      const d = U(c);
+      const end = step === 'day' ? c : step === 'week' ? addD(c, 6) : ds(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)));
+      B.push({ from: c, end, to: end > today ? today : end, partial: step !== 'day' && end > today, exp: 0, inc: 0, hasInc: !!firstInc && end >= firstInc });
+      c = addD(end, 1);
+    }
+    const ef = B[0].from, et = B[B.length - 1].to;
+    const mi = s => +s.slice(0, 4) * 12 + +s.slice(5, 7);
+    const idx = s => step === 'month' ? mi(s) - mi(ef) : Math.floor(dayDiff(ef, s) / (step === 'week' ? 7 : 1));
+    const ex = D.expenses.filter(e => e.d >= ef && e.d <= et);
+    const inn = incs.filter(r => r.d >= ef && r.d <= et);
+    ex.forEach(e => { if (catOn(e.cat)) B[idx(e.d)].exp += cv(e); });
+    inn.forEach(r => { B[idx(r.d)].inc += cv(r); });
+    B.forEach(b => {
+      const x = U(b.from);
+      b.x = step === 'month' ? MON_N[x.getUTCMonth()] + (x.getUTCMonth() === 0 ? " '" + String(x.getUTCFullYear()).slice(2) : '') : dLab(b.from);
+      b.name = step === 'month' ? MONTHS[x.getUTCMonth()][0].toUpperCase() + MONTHS[x.getUTCMonth()].slice(1) + ' ' + x.getUTCFullYear()
+        : step === 'week' ? spanLab(b.from, b.to) : dLab(b.from, true) + ', ' + WD[x.getUTCDay()];
+    });
+    return { B, step, ef, et, ex, inn, today, first, firstInc, days: dayDiff(ef, et) + 1 };
+  }
+
+  function niceScale(max) {
+    const raw = max / 3, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const st = [1, 2, 2.5, 5, 10].map(k => k * mag).find(v => v >= raw);
+    const top = Math.ceil(max / st - 1e-9) * st, ticks = [];
+    for (let v = st; v <= top + 1e-9; v += st) ticks.push(v);
+    return { top, ticks };
+  }
+  const svgNum = v => Math.round(v * 10) / 10;
+
+  function chFrame(W, top, ticks, pr, H, pt, pb, avg) {
+    const pw = W - pr, ph = H - pt - pb, y = v => pt + ph - v / top * ph;
+    const grid = `<line class="g" x1="0" x2="${pw}" y1="${y(0)}" y2="${y(0)}"/>` + ticks.map(v =>
+      `<line class="g" x1="0" x2="${pw}" y1="${svgNum(y(v))}" y2="${svgNum(y(v))}"/>${avg > 0 && Math.abs(y(v) - y(avg)) < 13 ? '' : `<text x="${pw + 6}" y="${svgNum(y(v)) + 4}">${fmtK(v)}</text>`}`).join('');
+    return { pw, ph, y, grid };
+  }
+
+  function chBars(M, showE, showI, W) {
+    const B = M.B, n = B.length, H = 216, pt = 16, pb = 24, pr = S.cur === 'USD' ? 38 : 48;
+    const full = B.filter(b => !b.partial);
+    const avg = CH.avg === 'on' && full.length > 1 ? (showE ? mean(full.map(b => b.exp)) : mean(full.filter(b => b.hasInc).map(b => b.inc))) : 0;
+    const max = Math.max(1, avg, ...B.map(b => Math.max(showE ? b.exp : 0, showI && b.hasInc ? b.inc : 0)));
+    const { top, ticks } = niceScale(max);
+    const { pw, ph, y, grid } = chFrame(W, top, ticks, pr, H, pt, pb, avg);
+    const slot = pw / n, two = showE && showI, gap = two ? 2 : 0;
+    const gw = Math.max(two ? 4 : 2, Math.min(slot * (slot < 12 ? .8 : .68), two ? 58 : 40));
+    const bw = (gw - gap) / (two ? 2 : 1);
+    const bar = (x, v, cls) => {
+      if (!(v > 0)) return '';
+      const h = Math.max(1.5, v / top * ph), y0 = y(0), y1 = y0 - h, r = Math.min(3, bw / 2, h);
+      return `<path class="${cls}" d="M${svgNum(x)},${y0}V${svgNum(y1 + r)}Q${svgNum(x)},${svgNum(y1)} ${svgNum(x + r)},${svgNum(y1)}H${svgNum(x + bw - r)}Q${svgNum(x + bw)},${svgNum(y1)} ${svgNum(x + bw)},${svgNum(y1 + r)}V${y0}Z"/>`;
+    };
+    const every = Math.ceil(n / (M.step === 'month' ? 12 : slot >= 44 ? n : 5));
+    const labels = CH.labels === 'on' && bw >= 30;
+    let out = grid;
+    B.forEach((b, i) => {
+      const x0 = i * slot, gx = x0 + (slot - gw) / 2, pc = b.partial ? ' pt' : '', sel = S.chSel === i;
+      if (sel) out += `<rect class="band" x="${svgNum(x0)}" y="${pt - 8}" width="${svgNum(slot)}" height="${ph + 8}" rx="4"/>`;
+      if (showE) out += bar(gx, b.exp, 'ce' + pc);
+      if (showI && b.hasInc) out += bar(gx + (two ? bw + gap : 0), b.inc, 'ci' + pc);
+      if (labels) {
+        if (showE && b.exp > 0) out += `<text class="vl" text-anchor="middle" x="${svgNum(gx + bw / 2)}" y="${svgNum(y(b.exp) - 5)}">${fmtK(b.exp)}</text>`;
+        if (showI && b.hasInc && b.inc > 0) out += `<text class="vl" text-anchor="middle" x="${svgNum(gx + (two ? bw + gap : 0) + bw / 2)}" y="${svgNum(y(b.inc) - 5)}">${fmtK(b.inc)}</text>`;
+      }
+      if (sel || (i % every === 0 && S.chSel == null) || (S.chSel != null && i % every === 0 && Math.abs(i - S.chSel) >= every))
+        out += `<text class="${sel ? 'xs' : ''}" text-anchor="middle" x="${svgNum(x0 + slot / 2)}" y="${H - 6}">${b.x}</text>`;
+    });
+    if (avg > 0) out += `<line class="avg" x1="0" x2="${pw}" y1="${svgNum(y(avg))}" y2="${svgNum(y(avg))}"/><text class="avgt" x="${pw + 6}" y="${svgNum(y(avg) + 4)}">${fmtK(avg)}</text>`;
+    B.forEach((b, i) => { out += `<rect class="hit" data-b="${i}" x="${svgNum(i * slot)}" y="0" width="${svgNum(slot)}" height="${H}"><title>${esc(b.name)}</title></rect>`; });
+    return `<svg class="chart" viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Столбцы по периодам">${out}</svg>`;
+  }
+
+  function chCum(M, showE, showI, W) {
+    const n = M.days, H = 216, pt = 16, pb = 24, pr = S.cur === 'USD' ? 38 : 48;
+    const e = new Array(n).fill(0), inc = new Array(n).fill(0);
+    M.ex.forEach(x => { if (catOn(x.cat)) e[dayDiff(M.ef, x.d)] += cv(x); });
+    M.inn.forEach(x => { inc[dayDiff(M.ef, x.d)] += cv(x); });
+    for (let i = 1; i < n; i++) { e[i] += e[i - 1]; inc[i] += inc[i - 1]; }
+    const { top, ticks } = niceScale(Math.max(1, showE ? e[n - 1] : 0, showI ? inc[n - 1] : 0));
+    const { pw, y, grid } = chFrame(W, top, ticks, pr, H, pt, pb);
+    const x = i => n > 1 ? i / (n - 1) * pw : pw / 2;
+    const i0 = M.firstInc && M.firstInc > M.ef ? Math.min(n - 1, dayDiff(M.ef, M.firstInc)) : 0;
+    const line = (a, cls, from) => `<polyline class="${cls}" points="${a.map((v, i) => i < from ? '' : svgNum(x(i)) + ',' + svgNum(y(v))).filter(Boolean).join(' ')}"/>`;
+    let out = grid;
+    const k = Math.min(4, n - 1);
+    for (let j = 0; j <= k; j++) { const i = k ? Math.round(j * (n - 1) / k) : 0; out += `<text text-anchor="${j === 0 ? 'start' : j === k ? 'end' : 'middle'}" x="${svgNum(x(i))}" y="${H - 6}">${dLab(addD(M.ef, i))}</text>`; }
+    if (showI && M.firstInc) out += line(inc, 'li', i0);
+    if (showE) out += line(e, 'le', 0);
+    if (S.chSel != null) {
+      const i = S.chSel;
+      out += `<line class="avg" x1="${svgNum(x(i))}" x2="${svgNum(x(i))}" y1="${pt - 8}" y2="${y(0)}"/>`;
+      if (showI && M.firstInc && i >= i0) out += `<circle class="ci ring" cx="${svgNum(x(i))}" cy="${svgNum(y(inc[i]))}" r="5"/>`;
+      if (showE) out += `<circle class="ce ring" cx="${svgNum(x(i))}" cy="${svgNum(y(e[i]))}" r="5"/>`;
+    }
+    out += `<rect class="hit" id="chcum" data-n="${n}" data-pw="${pw}" x="0" y="0" width="${pw}" height="${H}"/>`;
+    return `<svg class="chart" viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Накопительно по дням">${out}</svg>`;
+  }
+
+  function chartsScreen(D, cur) {
+    const M = chModel(D), B = M.B, cum = CH.view === 'cum';
+    const showE = CH.show !== 'inc', showI = CH.show !== 'exp';
+    if (S.chSel != null && S.chSel >= (cum ? M.days : B.length)) S.chSel = null;
+    let sf = M.ef, st = M.et, selName = null;
+    if (S.chSel != null) {
+      if (cum) { st = addD(M.ef, S.chSel); selName = 'по ' + dLab(st, true); }
+      else { sf = B[S.chSel].from; st = B[S.chSel].to; selName = B[S.chSel].name + (B[S.chSel].partial ? ' · идёт' : ''); }
+    }
+    const exS = M.ex.filter(e => e.d >= sf && e.d <= st), inS = M.inn.filter(r => r.d >= sf && r.d <= st);
+    const expTot = exS.reduce((s, e) => s + (catOn(e.cat) ? cv(e) : 0), 0), incTot = inS.reduce((s, r) => s + cv(r), 0);
+    const full = B.filter(b => !b.partial), fullI = full.filter(b => b.hasInc);
+    const unit = { day: 'в день', week: 'в неделю', month: 'в месяц' }[M.step];
+    const skip = full.length < B.length;   // есть период, который ещё идёт
+    const avgTxt = (arr, n) => S.chSel != null ? '' : n ? `${showE && showI ? 'ср.' : 'в среднем'} ${fmt(mean(arr), S.cur)} ${unit}` : 'полных периодов пока нет';
+    const eSub = cum ? '' : avgTxt(full.map(b => b.exp), full.length), iSub = cum ? '' : avgTxt(fullI.map(b => b.inc), fullI.length);
+    const catName = S.chCats.length === 1 ? S.chCats[0] : S.chCats.length ? S.chCats.length + ' ' + plural(S.chCats.length, 'категория', 'категории', 'категорий') : '';
+    // разница — только там, где доходы уже велись, и без фильтра по категориям
+    const knownFrom = M.firstInc ? ((B.find(b => b.hasInc) || {}).from || null) : null;
+    let net = '';
+    if (showE && showI && !S.chCats.length && knownFrom && knownFrom <= st) {
+      const f = knownFrom > sf ? knownFrom : sf;
+      const v = incTot - exS.reduce((s, e) => s + (e.d >= f ? cv(e) : 0), 0);
+      net = `<div class="meta num">разница <b class="${v < 0 ? 'neg' : ''}">${v >= 0 ? '+' : ''}${fmt(v, S.cur)}</b>${f > sf ? ` · с ${dLab(f)}` : ''}</div>`;
+    }
+    const W = Math.max(280, Math.round($app.clientWidth || 350));
+    const RG = [['30d', '30 дней'], ['3m', '3 мес'], ['6m', '6 мес'], ['1y', 'Год'], ['all', 'Всё время'], ['custom', 'Свои даты']];
+    const seg = (key, opts, dis) => `<span class="seg${dis ? ' dis' : ''}">${opts.map(([v, t]) => `<button data-set="${key}:${v}" class="${CH[key] === v ? 'on' : ''}">${t}</button>`).join('')}</span>`;
+    const block = (dot, label, v, sub) => `<div><div class="lbl"><span class="dot${dot}"></span>${label}</div><div class="${showE && showI ? 'big' + (S.cur === 'RUB' ? ' sm' : '') : 'total'} num">${fmt(v, S.cur)}</div>${sub ? `<div class="s num">${sub}</div>` : ''}</div>`;
+
+    const byCat = {}; exS.forEach(e => { byCat[e.cat] = (byCat[e.cat] || 0) + cv(e); });
+    const cats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+    const catAll = cats.reduce((s, c) => s + c[1], 0), cpeak = cats.length ? cats[0][1] : 1;
+    const bySrc = {}; inS.forEach(r => { const k = r.src || 'без источника'; bySrc[k] = (bySrc[k] || 0) + cv(r); });
+    const srcs = Object.entries(bySrc).sort((a, b) => b[1] - a[1]);
+    const speak = srcs.length ? srcs[0][1] : 1;
+    const notes = [];
+    if (!cum && CH.avg === 'on' && full.length > 1) notes.push(`<span><span class="dash"></span>пунктир — среднее ${showE ? 'трат' : 'дохода'} за полный период</span>`);
+    if (!cum && skip) notes.push(`<span><span class="dot p"></span>светлее — период ещё идёт, в среднее не входит</span>`);
+    if (showI && M.firstInc && M.firstInc > M.ef) notes.push(`<span>доходы записаны с ${dLab(M.firstInc, true)}</span>`);
+    if (CH.step !== 'auto' && CH.step !== M.step && !cum) notes.push(`<span>для такого диапазона шаг укрупнён до ${M.step === 'week' ? 'недели' : 'месяца'}</span>`);
+
+    return `
+      <nav>${inTg ? '<span class="month">Графики</span>' : '<button class="link" id="back">‹ к расходам</button>'}
+        <span class="navr"><button class="ico${S.chSet ? ' on' : ''}" id="chset" aria-label="Настройки графика" aria-expanded="${S.chSet}">${ICO_SET}</button>${cur}</span></nav>
+      ${S.chSet ? `<div class="chset">
+        <div class="opt"><span>Показывать</span>${seg('show', [['exp', 'Траты'], ['inc', 'Доходы'], ['both', 'Оба']])}</div>
+        <div class="opt"><span>Вид</span>${seg('view', [['bars', 'Столбцы'], ['cum', 'Накопительно']])}</div>
+        <div class="opt"><span>Шаг</span>${seg('step', [['auto', 'Авто'], ['day', 'День'], ['week', 'Неделя'], ['month', 'Месяц']], cum)}</div>
+        <div class="opt"><span>Средняя линия</span>${seg('avg', [['on', 'Да'], ['off', 'Нет']], cum)}</div>
+        <div class="opt"><span>Цифры над столбцами</span>${seg('labels', [['on', 'Да'], ['off', 'Нет']], cum)}</div>
+        <div class="opt"><span>${S.chCats.length ? 'Фильтр: ' + esc(catName) : 'Категории: все'}</span><button class="link" id="chreset">Сбросить всё</button></div>
+      </div>` : ''}
+      <div class="chips">${RG.map(([v, t]) => `<button class="chip${CH.range === v ? ' on' : ''}" data-rg="${v}">${t}</button>`).join('')}</div>
+      ${CH.range === 'custom' ? `<div class="chdates"><input type="date" id="chfrom" aria-label="с" value="${CH.from || M.ef}" min="${M.first}" max="${M.today}"><span>–</span><input type="date" id="chto" aria-label="по" value="${CH.to || M.et}" min="${M.first}" max="${M.today}"></div>` : ''}
+      <section class="chtop">
+        <div class="s num">${selName ? `<b style="color:var(--ink)">${esc(selName)}</b> · <button class="link" id="chunsel">весь период</button>` : `${spanLab(M.ef, M.et)} · ${M.days} ${plural(M.days, 'день', 'дня', 'дней')}`}${showE && catName ? ' · только ' + esc(catName) : ''}</div>
+        <div class="duo">
+          ${showE ? block('', 'потрачено', expTot, eSub) : ''}
+          ${showI ? block(' i', 'доход', incTot, iSub) : ''}
+        </div>
+        ${net}
+        ${cum ? chCum(M, showE, showI, W) : chBars(M, showE, showI, W)}
+        ${notes.length ? `<div class="chnote">${notes.join('')}</div>` : ''}
+      </section>
+      ${showE ? `<section>
+        <h2>Категории <i>· тап оставляет на графике</i>${S.chCats.length ? '<button class="link" id="chclr">все</button>' : ''}</h2>
+        ${cats.length ? cats.map(([c, v]) => `
+          <button class="cat${catOn(c) ? '' : ' dim'}" data-cc="${esc(c)}" aria-pressed="${S.chCats.includes(c)}">
+            <span class="row"><span>${esc(c)}</span><span class="num">${fmt(v, S.cur)}<i>${catAll ? Math.round(v / catAll * 100) : 0}%</i></span></span>
+            <span class="bar" style="width:${Math.max(1.5, v / cpeak * 100)}%"></span>
+          </button>`).join('') : '<p class="empty">За этот период трат нет</p>'}
+      </section>` : ''}
+      ${showI ? `<section>
+        <h2>Источники дохода</h2>
+        ${srcs.length ? srcs.map(([s, v]) => `
+          <div class="cat">
+            <span class="row"><span>${esc(s)}</span><span class="num">${fmt(v, S.cur)}<i>${incTot ? Math.round(v / incTot * 100) : 0}%</i></span></span>
+            <span class="bar" style="width:${Math.max(1.5, v / speak * 100)}%;background:var(--pos)"></span>
+          </div>`).join('') : '<p class="empty">За этот период доходов нет</p>'}
+      </section>` : ''}
+      <footer>обновлено ${esc(D.updated)}</footer>`;
+  }
+
+  function bindCharts() {
+    const on = (id, f) => { const el = document.getElementById(id); if (el) el.onclick = f; };
+    const upd = (light) => { haptic(light ? 'light' : 'tap'); render(); };
+    $app.querySelectorAll('[data-rg]').forEach(b => b.onclick = () => { CH.range = b.dataset.rg; S.chSel = null; chSave(); upd(); });
+    $app.querySelectorAll('[data-set]').forEach(b => b.onclick = () => {
+      const [k, v] = b.dataset.set.split(':'); if (CH[k] === v) return;
+      CH[k] = v; if (k !== 'avg' && k !== 'labels') S.chSel = null; chSave(); upd();
+    });
+    $app.querySelectorAll('[data-b]').forEach(r => r.onclick = () => { const i = +r.dataset.b; S.chSel = S.chSel === i ? null : i; upd(true); });
+    const cumHit = document.getElementById('chcum');
+    if (cumHit) cumHit.onclick = ev => {
+      const box = cumHit.getBoundingClientRect(), n = +cumHit.dataset.n;
+      const i = Math.max(0, Math.min(n - 1, Math.round((ev.clientX - box.left) / box.width * (n - 1))));
+      S.chSel = S.chSel === i ? null : i; upd(true);
+    };
+    $app.querySelectorAll('[data-cc]').forEach(b => b.onclick = () => {
+      const c = b.dataset.cc, i = S.chCats.indexOf(c);
+      i >= 0 ? S.chCats.splice(i, 1) : S.chCats.push(c); upd();
+    });
+    on('chclr', () => { S.chCats = []; upd(); });
+    on('chunsel', () => { S.chSel = null; upd(); });
+    on('chset', () => { S.chSet = !S.chSet; upd(); });
+    on('chreset', () => { Object.assign(CH, CH_DEF); S.chCats = []; S.chSel = null; chSave(); upd(); });
+    ['chfrom', 'chto'].forEach(id => { const el = document.getElementById(id); if (el) el.onchange = () => {
+      if (!/^\d{4}-\d\d-\d\d$/.test(el.value)) return;
+      CH[id === 'chfrom' ? 'from' : 'to'] = el.value; S.chSel = null; chSave(); upd();
+    }; });
+  }
+
   function txList(shown, val) {
     const LIMIT = 40;
     const list = S.all ? shown : shown.slice(0, LIMIT);
@@ -546,6 +876,7 @@
     on('back', closeCat);
     on('inc', openInc);
     on('money', openMoney);
+    on('charts', openCharts);
     on('more', () => { S.all = true; haptic('tap'); render(); });
   }
 
@@ -554,7 +885,7 @@
     return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? b : c;
   }
 
-  load().then(D => { if (D) { DATA = D; if (/(^|[#&])v=inc\b/.test(location.hash)) S.inc = true; if (/(^|[#&])v=money\b/.test(location.hash)) S.money = true; render(); } });
+  load().then(D => { if (D) { DATA = D; if (/(^|[#&])v=inc\b/.test(location.hash)) S.inc = true; if (/(^|[#&])v=money\b/.test(location.hash)) S.money = true; if (/(^|[#&])v=charts\b/.test(location.hash)) S.charts = true; render(); } });
 })();
 </script>
 </body>
